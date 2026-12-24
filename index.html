@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0b0b0c">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>try{var t=localStorage.getItem('trip-split-theme');if(t==='road'||t==='classic')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem('trip-split-theme');if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'classic':'road';if(t==='road'||t==='classic')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
 :root,html[data-theme=road]{color-scheme:dark;--bg:#0b0b0c;--card:#151517;--card2:#1e1e21;--fg:#f6f2ec;--mut:#9d968b;--line:#2c2c30;--acc:#ff7a1a;--accfg:#1a0d02;--glow:rgba(255,122,26,.16);--pos:#58d98a;--neg:#ff7262;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ff7a1a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
 html[data-theme=classic]{color-scheme:light;--bg:#f6f3ee;--card:#ffffff;--card2:#efeae2;--fg:#1d1a16;--mut:#6f675c;--line:#ddd5c9;--acc:#e8590c;--accfg:#ffffff;--glow:rgba(232,89,12,.11);--pos:#18793f;--neg:#c0392b;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e8590c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
@@ -33,6 +33,19 @@ select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px
 select:hover,input:hover:not([type=file]):not([type=checkbox]),textarea:hover{border-color:var(--acc)}
 select:focus,input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--glow)}
 option{background:var(--card);color:var(--fg)}
+option:checked,option:hover,option:focus{background:var(--acc) linear-gradient(var(--acc),var(--acc));color:var(--accfg);box-shadow:0 0 10px 100px var(--acc) inset}
+@supports (appearance:base-select){
+ select,::picker(select){appearance:base-select}
+ select{display:flex;align-items:center;justify-content:space-between;gap:10px;background-image:none;padding-right:12px}
+ select::picker-icon{color:var(--acc);transition:rotate .15s}
+ select:open::picker-icon{rotate:180deg}
+ ::picker(select){background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;margin-top:6px;box-shadow:0 12px 32px rgba(0,0,0,.45);max-height:46vh}
+ option{display:flex;align-items:center;padding:10px 12px;border-radius:10px;background:none;color:var(--fg);box-shadow:none;font-size:15px;cursor:pointer}
+ option:hover,option:focus-visible{background:var(--glow);color:var(--fg);box-shadow:none}
+ option:checked{background:var(--acc);color:var(--accfg);font-weight:700;box-shadow:none}
+ option::checkmark{display:none}
+}
+
 input[type=file]{padding:6px;cursor:pointer;color:var(--mut);font-size:13px}
 input[type=file]::file-selector-button{margin-right:12px;padding:8px 16px;border:0;border-radius:10px;background:var(--acc);color:var(--accfg);font:inherit;font-weight:700;cursor:pointer}
 input[type=file]::file-selector-button:hover{filter:brightness(1.08)}
@@ -60,6 +73,15 @@ a{color:var(--acc)}
 .pill i{width:7px;height:7px;border-radius:50%;background:var(--mut)}
 .pill.live i{background:var(--pos)}
 .pill.off i{background:var(--neg)}
+.hero>.gear{position:absolute!important;top:14px;right:14px;padding:8px;border-radius:50%;line-height:0;background:var(--bg);color:var(--mut)}
+.hero>.gear:hover{color:var(--acc)}
+.hero h1 button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;max-width:100%;border-radius:10px}
+.hero h1 button svg{flex:none;color:var(--acc)}
+.hero h1 button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.trip{width:100%;display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;text-align:left;border-radius:16px;padding:12px;margin-bottom:8px;font-weight:400;background:var(--bg)}
+.trip.on{border-color:var(--acc);background:var(--glow)}
+.trip b{display:block;font-weight:700}
+.trip .mut{display:block}
 .hero h1{font-size:25px;font-weight:800;letter-spacing:-.02em;margin:12px 0 2px;overflow-wrap:anywhere}
 .total{font-size:42px;line-height:1.1;font-weight:800;letter-spacing:-.035em;color:var(--acc);font-variant-numeric:tabular-nums}
 .stats{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mut)}
@@ -132,11 +154,11 @@ details.filter[open]{padding-bottom:12px}
 #msg{position:fixed;z-index:60;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:12px;display:none;max-width:90%;font-weight:600}
 footer{text-align:center;margin:18px 0 0}
 .code{font:700 20px ui-monospace,Consolas,monospace;letter-spacing:1.5px;word-break:break-all;color:var(--acc)}
-.themes{display:flex;gap:12px;flex-wrap:wrap}
-.th{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--mut)}
-.th i{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);display:block}
-.th.on i{outline:3px solid var(--acc);outline-offset:2px}
-.th.on{color:var(--fg)}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.srow b{font-size:15px}
+.seg{display:flex;gap:6px;padding:5px;background:var(--bg);border:1px solid var(--line);border-radius:16px}
+.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;border-radius:12px;padding:11px;color:var(--mut);font-weight:600}
+.seg button.on{background:var(--acc);color:var(--accfg);font-weight:700}
 @media (prefers-reduced-motion:reduce){.sheet{animation:none}button:active{transform:none}}
 </style>
 <script src="config.js"></script>
@@ -157,6 +179,7 @@ footer{text-align:center;margin:18px 0 0}
 </main>
 <button class="fab" id="fab" data-act="new" aria-label="Add expense"></button>
 <nav class="tabbar" id="nav" aria-label="Sections"></nav>
+<div id="sheets"></div>
 <div id="msg" role="status"></div>
 <script>
 const CFG=window.TS_CONFIG||{};
@@ -192,7 +215,12 @@ const ICONS={
  swap:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',
  chart:'<path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/>',
  sliders:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+ chev:'<path d="M6 9l6 6 6-6"/>',
+ half:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
  users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .6 3 2.5 3 5"/>'
@@ -215,14 +243,34 @@ function valid(d){
   if(!Array.isArray(d.q))d.q=[];
   return d;
 }
-let S=fresh(),stored=true;
-try{const t=localStorage.getItem(KEY);if(t)S=valid(JSON.parse(t))}catch(e){stored=false}
-if(!Array.isArray(S.q))S.q=[];
-let tab=S.members.length?'exp':'set',editing=null,draft=null,formOpen=false,sortKey='date',armed=null,dl=null,status='',joinCode='',pendingRender=false;
+const KEY2='trip-split-v2';
+let stored=true,store={cur:null,trips:[]};
+try{
+  const t=localStorage.getItem(KEY2);
+  if(t){store=JSON.parse(t);store.trips=store.trips.map(valid)}
+  else{const o=localStorage.getItem(KEY);if(o){const d=valid(JSON.parse(o));d.tid=uid();store={cur:d.tid,trips:[d]}}}
+}catch(e){stored=false;store={cur:null,trips:[]}}
+store.trips.forEach(t=>{if(!t.tid)t.tid=uid()});
+if(!store.trips.length){const d=fresh();d.tid=uid();store.trips.push(d)}
+let S=store.trips.find(t=>t.tid===store.cur)||store.trips[0];store.cur=S.tid;
+let tab=S.members.length?'exp':'set',editing=null,draft=null,formOpen=false,sortKey='date',armed=null,dl=null,status='',joinCode='',pendingRender=false,tripsOpen=false,settingsOpen=false;
 {const j=new URLSearchParams(location.search).get('join');
- if(j){joinCode=j;tab='set';try{history.replaceState(null,'',location.pathname)}catch(e){}}}
+ if(j){joinCode=j;tripsOpen=true;try{history.replaceState(null,'',location.pathname)}catch(e){}}}
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));stored=true}catch(e){stored=false}}
+function save(){try{localStorage.setItem(KEY2,JSON.stringify(store));stored=true}catch(e){stored=false}}
+function resetUI(){editing=draft=null;formOpen=false;armed=null;status='';pendingRender=false;$('#from').value=$('#to').value=''}
+function openTrip(id){
+  const t=store.trips.find(x=>x.tid===id);if(!t)return;
+  S=t;store.cur=id;tripsOpen=false;resetUI();tab=S.members.length?'exp':'set';
+  save();render();if(S.code&&ONLINE)syncAndShow();
+}
+function addTrip(name){const d=fresh();d.tid=uid();d.trip=name||'New trip';store.trips.push(d);openTrip(d.tid)}
+function removeTrip(){
+  const i=store.trips.indexOf(S);store.trips.splice(i,1);
+  if(!store.trips.length){const d=fresh();d.tid=uid();store.trips.push(d)}
+  openTrip(store.trips[Math.max(0,i-1)].tid);toast('Trip removed from this phone');
+}
+function setS(d){d.tid=S.tid;store.trips[store.trips.indexOf(S)]=d;S=d}
 function toast(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>m.style.display='none',2600)}
 const name=id=>(S.members.find(m=>m.id===id)||{}).name||'?';
 const byName=(a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base',numeric:true});
@@ -230,12 +278,15 @@ const sm=()=>[...S.members].sort(byName);
 const sc=()=>[...S.cats].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base',numeric:true}));
 const inPeriod=x=>(!$('#from').value||x.date>=$('#from').value)&&(!$('#to').value||x.date<=$('#to').value);
 const amtOf=e=>Math.round(paise(e.rate)*e.qty);
-function setTheme(t){
+const themePref=()=>{try{const t=localStorage.getItem('trip-split-theme');return t==='classic'||t==='auto'?t:'road'}catch(e){return 'road'}};
+function applyTheme(){
+  const p=themePref(),t=p==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'classic':'road'):p;
   document.documentElement.setAttribute('data-theme',t);
-  try{localStorage.setItem('trip-split-theme',t)}catch(e){}
-  const th=THEMES.find(x=>x[0]===t);const m=document.querySelector('meta[name=theme-color]');if(m&&th)m.content=th[2];
+  const th=THEMES.find(x=>x[0]===t),m=document.querySelector('meta[name=theme-color]');if(m&&th)m.content=th[2];
 }
-{const t=document.documentElement.getAttribute('data-theme');const th=THEMES.find(x=>x[0]===t);if(th)document.querySelector('meta[name=theme-color]').content=th[2]}
+function setTheme(p){try{localStorage.setItem('trip-split-theme',p)}catch(e){}applyTheme()}
+applyTheme();
+try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(themePref()==='auto')applyTheme()})}catch(e){}
 
 /* equal split in paise; leftover paise rotate by expense id, so every phone gets the same result */
 function shares(e){
@@ -311,18 +362,20 @@ let busy=false,again=false;
 async function sync(){
   if(!S.code||!ONLINE)return false;
   if(busy){again=true;return false}
-  busy=true;let changed=false;
+  busy=true;let changed=false;const T=S;
   do{
     again=false;
     try{
       while(S.q.length){
         const chunk=S.q.slice(0,100);
         const res=await rpc('ts_apply',{p_code:S.code,p_ops:chunk.map(toOp)});
+        if(S!==T){busy=false;return false}
         if(!res||res.ok===false)throw new Error('nf');
         S.q=S.q.filter(o=>!chunk.includes(o));
         save();
       }
       const r=await rpc('ts_get',{p_code:S.code,p_since:S.since});
+      if(S!==T){busy=false;return false}
       if(!r)throw new Error('nf');
       if(merge(r))changed=true;
       status='Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
@@ -333,7 +386,7 @@ async function sync(){
   busy=false;save();
   return changed;
 }
-const editingField=()=>document.activeElement&&document.activeElement.matches&&document.activeElement.matches('#view input,#view select,#view textarea');
+const editingField=()=>document.activeElement&&document.activeElement.matches&&document.activeElement.matches('#view input,#view select,#view textarea,#sheets input');
 async function syncAndShow(){
   const ch=await sync();
   if(ch){if(editingField())pendingRender=true;else render()}else setHeadline();
@@ -355,12 +408,14 @@ async function shareTrip(){
 async function joinTrip(raw){
   const code=normCode(raw);
   if(code.length!==16)return toast('Enter the 16-character trip code');
-  if(!S.code&&(S.expenses.length||S.members.length)&&armed!=='join'){armed='join';return render()}
+  const have=store.trips.find(t=>t.code===code);
+  if(have){joinCode='';return openTrip(have.tid)}
   try{
     const r=await rpc('ts_get',{p_code:code,p_since:null});
     if(!r)return toast('Trip code not found');
-    S={trip:r.trip.name,members:r.trip.members,cats:r.trip.cats,expenses:[],payments:[],code,q:[],since:null,metaAt:null};
-    merge(r);armed=null;joinCode='';editing=draft=null;formOpen=false;tab='exp';
+    const d={tid:uid(),trip:r.trip.name,members:r.trip.members,cats:r.trip.cats,expenses:[],payments:[],code,q:[],since:null,metaAt:null};
+    store.trips.push(d);S=d;store.cur=d.tid;merge(r);
+    joinCode='';tripsOpen=false;resetUI();tab='exp';
     save();render();toast('Joined trip');
   }catch(e){toast('Could not reach the server')}
 }
@@ -457,15 +512,11 @@ function viewShare(){
   <textarea id="inviteText" hidden readonly style="margin-top:10px"></textarea></div>`;
   return `<div class="panel"><h2>Share with friends</h2>
   <p class="mut" style="margin-top:0">Put this trip online so everyone adds expenses from their own phone.</p>
-  <button class="pri" data-act="shareTrip">Share this trip online</button>
-  <hr><b>Have a trip code?</b>
-  <form class="row" id="joinForm" style="margin-top:8px"><input id="joinCode" name="code" placeholder="Trip code" autocomplete="off" value="${esc(joinCode)}" style="flex:1;min-width:150px"><button>${armed==='join'?'Sure? Replaces data on this phone':'Join trip'}</button></form></div>`;
+  <button class="pri" data-act="shareTrip">Share this trip online</button></div>`;
 }
 
 function viewSetup(){
-  const cur=document.documentElement.getAttribute('data-theme');
   return viewShare()+`<div class="panel"><h2>Trip name</h2><form class="row" id="tripForm"><input name="trip" required value="${esc(S.trip)}" style="flex:1;min-width:150px"><button class="pri">Save</button></form></div>
-  <div class="panel"><h2>Theme</h2><div class="themes">${THEMES.map(([k,n,bg,ac])=>`<button class="th${cur===k?' on':''}" data-act="theme" data-id="${k}" aria-label="${n} theme"><i style="background:linear-gradient(135deg,${bg} 50%,${ac} 50%)"></i>${n}</button>`).join('')}</div></div>
   <div class="panel"><h2>Members (${S.members.length})</h2>${sm().map(m=>`<div class="bal" style="grid-template-columns:1fr auto"><input data-rename="${esc(m.id)}" value="${esc(m.name)}" aria-label="Member name">${delBtn('members',m.id)}</div>`).join('')}
   <form class="row" id="memForm" style="margin-top:12px"><input name="name" required placeholder="Names, separated by commas" style="flex:1;min-width:150px"><button class="pri">Add</button></form></div>
   <div class="panel"><h2>Categories (${S.cats.length})</h2>${sc().map(c=>`<div class="cat" style="grid-template-columns:40px 1fr auto"><span class="ico">${catIcon(c)}</span><span style="font-weight:600">${esc(c)}</span>${delBtn('cats',c)}</div>`).join('')}
@@ -477,7 +528,8 @@ function viewSetup(){
   <p><label>Restore from backup file<input type="file" id="file" accept=".json,application/json"></label></p>
   <textarea id="paste" placeholder="Or paste backup text here" aria-label="Backup text"></textarea>
   <div class="row" style="margin-top:10px"><button data-act="restore">Restore pasted text</button>
-  <button data-act="reset">${armed==='reset'?'Sure? This clears all expenses':'Start new trip (keeps members)'}</button></div></div>`;
+  <button data-act="reset">${armed==='reset'?'Sure? This clears all expenses':'Clear all expenses'}</button>
+  <button data-act="delTrip">${armed==='delTrip'?'Sure? Removes this trip from this phone':'Delete this trip'}</button></div></div>`;
 }
 
 function setHeadline(){
@@ -486,7 +538,7 @@ function setHeadline(){
   const off=/^Offline|not found/.test(status);
   const pill=S.code?`<span class="pill ${off?'off':'live'}"><i></i>Shared, ${esc(status||'connecting')}</span>`:`<span class="pill"><i></i>On this phone</span>`;
   $('#hero').innerHTML=`<svg class="road" viewBox="0 0 190 70" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 58C40 58 44 24 80 24S122 52 150 40 176 14 184 12" stroke-dasharray="2 7"/><circle cx="8" cy="58" r="5" fill="var(--bg)"/><path d="M184 28V8l12 5-12 5" stroke-linejoin="round" transform="translate(-14 0)"/></svg>
-  ${pill}<h1>${esc(S.trip)}</h1>
+  <button class="gear" data-act="settings" aria-label="Settings">${I('gear',20)}</button>${pill}<h1><button data-act="trips" aria-label="Switch trip">${esc(S.trip)}${I('chev',22)}</button></h1>
   <div class="total">${money(total)}</div>
   <div class="stats"><span><b>${S.members.length}</b>people</span><span><b>${rows.length}</b>expenses</span><span><b>${money(avg)}</b>average each</span></div>
   ${stored?'':'<p class="warn">Not being saved in this browser. Take a backup before closing.</p>'}`;
@@ -498,7 +550,8 @@ function render(){
   $('#view').innerHTML={exp:viewExpenses,bal:viewBalances,sum:viewSummary,set:viewSetup}[tab]();
   const fab=$('#fab');fab.innerHTML=I('plus',22)+'Add';
   fab.style.display=(tab==='exp'&&S.members.length&&!formOpen)?'flex':'none';
-  document.body.style.overflow=(tab==='exp'&&formOpen)?'hidden':'';
+  $('#sheets').innerHTML=settingsOpen?settingsSheet():tripsOpen?tripsSheet():'';
+  document.body.style.overflow=((tab==='exp'&&formOpen)||tripsOpen||settingsOpen)?'hidden':'';
   calc();
 }
 function calc(){
@@ -506,10 +559,31 @@ function calc(){
   const t=paise(draft.rate||0)*(Number(draft.qty)||0);
   el.textContent=t&&draft.for.length?`Amount ${money(Math.round(t))}, about ${money(Math.round(t/draft.for.length))} each for ${draft.for.length}`:'';
 }
+function tripsSheet(){
+  return `<div class="sheetbg" id="tripsBg"><div class="sheet" role="dialog" aria-label="Your trips">
+  <div class="sheet-h"><h2>Your trips</h2><button type="button" class="x" data-act="closeTrips" aria-label="Close">${I('x',20)}</button></div>
+  ${store.trips.map(t=>{const tot=t.expenses.reduce((a,e)=>a+amtOf(e),0);
+   return `<button type="button" class="trip${t.tid===S.tid?' on':''}" data-act="openTrip" data-id="${esc(t.tid)}"><span class="ico">${I('plane')}</span>
+   <span><b>${esc(t.trip)}</b><span class="mut">${t.members.length} people, ${t.expenses.length} expenses${t.code?', shared':''}</span></span><b class="n">${money(tot)}</b></button>`}).join('')}
+  <form class="row" id="newTripForm" style="margin-top:14px"><input name="name" placeholder="New trip name" required style="flex:1;min-width:150px" maxlength="60"><button class="pri">Create trip</button></form>
+  ${ONLINE?`<hr><b>Join a friend's trip</b><form class="row" id="joinForm" style="margin-top:8px"><input id="joinCode" name="code" placeholder="Trip code" autocomplete="off" value="${esc(joinCode)}" style="flex:1;min-width:150px"><button>Join trip</button></form>`:''}
+  </div></div>`;
+}
+function settingsSheet(){
+  const cur=themePref();
+  return `<div class="sheetbg" id="settingsBg"><div class="sheet" role="dialog" aria-label="Settings">
+  <div class="sheet-h"><h2>Settings</h2><button type="button" class="x" data-act="closeSettings" aria-label="Close">${I('x',20)}</button></div>
+  <div class="srow"><div><b>Appearance</b><div class="mut">Auto follows your phone's setting</div></div></div>
+  <div class="seg" role="group" aria-label="Appearance">${[['road','Dark','moon'],['classic','Light','sun'],['auto','Auto','half']].map(([k,n,ic])=>`<button type="button" class="${cur===k?'on':''}" data-act="theme" data-id="${k}" aria-pressed="${cur===k}">${I(ic,18)}${n}</button>`).join('')}</div>
+  <hr><div class="srow"><div><b>About</b><div class="mut">Trip Expense Split</div></div><a href="privacy.html">Privacy policy</a></div>
+  </div></div>`;
+}
+function closeSettings(){settingsOpen=false;render()}
+function closeTrips(){tripsOpen=false;render()}
 function closeForm(){formOpen=false;if(editing){editing=null;draft=null}render()}
 function commit(msg){save();render();if(msg)toast(msg);if(S.code)setTimeout(syncAndShow,150)}
 function restore(text){
-  try{S=valid(JSON.parse(text));delete S.code;S.q=[];S.since=null;S.metaAt=null;editing=draft=null;formOpen=false;commit('Backup restored')}
+  try{const d=valid(JSON.parse(text));delete d.code;d.q=[];d.since=null;d.metaAt=null;setS(d);editing=draft=null;formOpen=false;commit('Backup restored')}
   catch(e){toast('That is not a valid backup')}
 }
 async function copy(text,box){
@@ -521,12 +595,20 @@ const csvCell=v=>{let s=String(v);if(/^[=+\-@]/.test(s)&&isNaN(s))s="'"+s;return
 
 document.addEventListener('click',ev=>{
   if(ev.target.id==='sheetBg')return closeForm();
+  if(ev.target.id==='tripsBg')return closeTrips();
+  if(ev.target.id==='settingsBg')return closeSettings();
   const t=ev.target.closest('[data-tab],[data-act],#allDates');if(!t)return;
   if(t.id==='allDates'){$('#from').value=$('#to').value='';return render()}
   if(t.dataset.tab){tab=t.dataset.tab;armed=null;formOpen=false;return render()}
   const a=t.dataset.act,id=t.dataset.id;
   if(a==='new'){if(editing){editing=null;draft=null}formOpen=true;render();return setTimeout(()=>{const f=$('#expForm [name=desc]');if(f)f.focus()},60)}
   if(a==='closeForm')return closeForm();
+  if(a==='trips'){tripsOpen=true;return render()}
+  if(a==='settings'){settingsOpen=true;return render()}
+  if(a==='closeSettings')return closeSettings();
+  if(a==='closeTrips')return closeTrips();
+  if(a==='openTrip')return openTrip(id);
+  if(a==='delTrip'){if(armed!=='delTrip'){armed='delTrip';return render()}armed=null;return removeTrip()}
   if(a==='theme'){setTheme(id);return render()}
   if(a==='chip'){const i=draft.for.indexOf(id);i<0?draft.for.push(id):draft.for.splice(i,1);
     t.classList.toggle('on');t.setAttribute('aria-checked',i<0);return calc()}
@@ -571,6 +653,8 @@ document.addEventListener('click',ev=>{
     S.expenses=[];S.payments=[];armed=editing=draft=null;return commit('Cleared')}
 });
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&settingsOpen)return closeSettings();
+  if(e.key==='Escape'&&tripsOpen)return closeTrips();
   if(e.key==='Escape'&&formOpen)return closeForm();
   if((e.key===' '||e.key==='Enter')&&e.target.matches('.chip')){e.preventDefault();e.target.click()}});
 document.addEventListener('input',e=>{
@@ -593,6 +677,7 @@ document.addEventListener('submit',e=>{
     qadd('e',x.id);
     const keep={date:x.date,by:x.by};editing=null;formOpen=false;draft={...newDraft(),...keep};return commit('Saved')}
   if(f.id==='joinForm')return joinTrip(d.code);
+  if(f.id==='newTripForm')return addTrip(d.name.trim());
   if(f.id==='tripForm'){S.trip=d.trip.trim()||S.trip;qadd('m');return commit('Saved')}
   if(f.id==='catForm'){const c=d.cat.trim();if(!c)return;
     if(S.cats.some(x=>x.toLowerCase()===c.toLowerCase()))return toast('That category already exists');
